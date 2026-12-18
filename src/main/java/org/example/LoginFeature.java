@@ -4,14 +4,80 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.edge.EdgeDriver;
-import org.openqa.selenium.firefox.FirefoxDriver;
 import org.testng.Assert;
-import org.testng.annotations.Test;
+import org.testng.annotations.*;
 
 import java.util.List;
 import java.util.Scanner;
 
 public class LoginFeature {
+    WebDriver driver;
+    @BeforeClass
+    public void setup(){
+        driver = new EdgeDriver();
+        driver.manage().window().maximize();
+        driver.get("https://the-internet.herokuapp.com/");
+    }
+    @BeforeMethod
+    public void goToFormAuthPage(){
+        WebElement formAuth = driver.findElement(By.linkText("Form Authentication"));
+        formAuth.click();
+        Assert.assertTrue(driver.getCurrentUrl().contains("login"));
+    }
+    @AfterMethod
+    public void navigateToHomePage(){
+        driver.get("https://the-internet.herokuapp.com/");
+    }
+    @AfterClass
+    public void tearDown(){
+        driver.quit();
+    }
+    @Test(priority = 3)
+    public void testInvalidPassword(){
+        WebElement username = driver.findElement(By.cssSelector("#username"));
+        WebElement password = driver.findElement(By.xpath("//input[@type='password']"));
+        WebElement loginButton = driver.findElement(By.xpath("//i[@class='fa fa-2x fa-sign-in']"));
+        username.sendKeys("tomsmith");
+        password.sendKeys("invalidpassword");
+        loginButton.click();
+        Assert.assertTrue(driver.getCurrentUrl().contains("login"));
+        String expectedErrorMessage = "Your password is invalid!";
+        String actualErrorMessage = driver.findElement(By.id("flash")).getText();
+        Assert.assertTrue(actualErrorMessage.contains(expectedErrorMessage));
+    }
+    @Test(priority = 2)
+    public void testValidLogin(){
+            WebElement username = driver.findElement(By.cssSelector("#username"));
+            WebElement password = driver.findElement(By.xpath("//input[@type='password']"));
+            WebElement loginButton = driver.findElement(By.xpath("//i[@class='fa fa-2x fa-sign-in']"));
+            username.sendKeys("tomsmith");
+            password.sendKeys("SuperSecretPassword!");
+            loginButton.click();
+            Assert.assertTrue(driver.getCurrentUrl().contains("secure"));
+            String expectedSuccessMessage = "You logged into a secure area!";
+            String actualSuccessMessage = driver.findElement(By.id("flash")).getText();
+            Assert.assertTrue(actualSuccessMessage.contains(expectedSuccessMessage));
+            WebElement logoutButton = driver.findElement(By.cssSelector(".icon-signout"));
+            logoutButton.click();
+    }
+    @Test(priority = 1)
+    public void testInvalidUsername(){
+            WebElement username = driver.findElement(By.cssSelector("#username"));
+            WebElement password = driver.findElement(By.xpath("//input[@type='password']"));
+            WebElement loginButton = driver.findElement(By.xpath("//i[@class='fa fa-2x fa-sign-in']"));
+            username.sendKeys("invalidusername");
+            password.sendKeys("SuperSecretPassword!");
+            loginButton.click();
+            Assert.assertTrue(driver.getCurrentUrl().contains("login"));
+            String expectedErrorMessage = "Your username is invalid!";
+            String actualErrorMessage = driver.findElement(By.id("flash")).getText();
+            Assert.assertTrue(actualErrorMessage.contains(expectedErrorMessage));
+    }
+
+}
+
+
+
    /* public static void main(String[] args) {
         WebDriver driver = new FirefoxDriver();
         try{
@@ -19,7 +85,8 @@ public class LoginFeature {
         driver.get("https://the-internet.herokuapp.com/");
         WebElement formAuth = driver.findElement(By.linkText("Form Authentication"));
         formAuth.click();
-*//*            if (driver.getCurrentUrl().contains("login")){
+*/
+    /*            if (driver.getCurrentUrl().contains("login")){
                 System.out.println("Form Authentication Page opened successfully");
             }*/
     /*
@@ -46,7 +113,8 @@ public class LoginFeature {
         username.sendKeys("tomsmith");
         password.sendKeys("SuperSecretPassword!");
         loginButton.click();
-*//*        if (driver.getCurrentUrl().contains("secure")){
+*/
+    /*        if (driver.getCurrentUrl().contains("secure")){
             System.out.println("Login Passed");
         }*/
     /*
@@ -55,7 +123,8 @@ public class LoginFeature {
         String expectedSuccessMessage = "You logged into a secure area!";
         String actualSuccessMessage = driver.findElement(By.id("flash")).getText();
 
-*//*        if (actualSuccessMessage.contains(expectedSuccessMessage)){
+*/
+    /*        if (actualSuccessMessage.contains(expectedSuccessMessage)){
             System.out.println("Success message matched!");
         } else {
             System.out.println("Success message did not match!");
@@ -82,80 +151,3 @@ public class LoginFeature {
         }
     }*/
 
-
-
-    @Test
-    public void testValidLogin(){
-        WebDriver driver = new EdgeDriver();
-
-            driver.get("https://the-internet.herokuapp.com/");
-            WebElement formAuth = driver.findElement(By.linkText("Form Authentication"));
-            formAuth.click();
-            Assert.assertTrue(driver.getCurrentUrl().contains("login"));
-
-            WebElement username = driver.findElement(By.cssSelector("#username"));
-            WebElement password = driver.findElement(By.xpath("//input[@type='password']"));
-            WebElement loginButton = driver.findElement(By.xpath("//i[@class='fa fa-2x fa-sign-in']"));
-            username.sendKeys("tomsmith");
-            password.sendKeys("SuperSecretPassword!");
-            loginButton.click();
-            Assert.assertTrue(driver.getCurrentUrl().contains("secure"));
-
-            String expectedSuccessMessage = "You logged into a secure area!";
-            String actualSuccessMessage = driver.findElement(By.id("flash")).getText();
-            Assert.assertTrue(actualSuccessMessage.contains(expectedSuccessMessage));
-
-            WebElement logoutButton = driver.findElement(By.cssSelector(".icon-signout"));
-            logoutButton.click();
-
-            driver.quit();
-    }
-    @Test
-    public void testInvalidUsername(){
-        WebDriver driver = new EdgeDriver();
-
-            driver.get("https://the-internet.herokuapp.com/");
-            WebElement formAuth = driver.findElement(By.linkText("Form Authentication"));
-            formAuth.click();
-            Assert.assertTrue(driver.getCurrentUrl().contains("login"));
-
-            WebElement username = driver.findElement(By.cssSelector("#username"));
-            WebElement password = driver.findElement(By.xpath("//input[@type='password']"));
-            WebElement loginButton = driver.findElement(By.xpath("//i[@class='fa fa-2x fa-sign-in']"));
-            username.sendKeys("invalidusername");
-            password.sendKeys("SuperSecretPassword!");
-            loginButton.click();
-            Assert.assertTrue(driver.getCurrentUrl().contains("login"));
-
-            String expectedErrorMessage = "Your username is invalid!";
-            String actualErrorMessage = driver.findElement(By.id("flash")).getText();
-            Assert.assertTrue(actualErrorMessage.contains(expectedErrorMessage));
-
-            driver.quit();
-    }
-    @Test
-    public void testInvalidPassword(){
-        WebDriver driver = new EdgeDriver();
-
-            driver.get("https://the-internet.herokuapp.com/");
-            WebElement formAuth = driver.findElement(By.linkText("Form Authentication"));
-            formAuth.click();
-            Assert.assertTrue(driver.getCurrentUrl().contains("login"));
-
-            WebElement username = driver.findElement(By.cssSelector("#username"));
-            WebElement password = driver.findElement(By.xpath("//input[@type='password']"));
-            WebElement loginButton = driver.findElement(By.xpath("//i[@class='fa fa-2x fa-sign-in']"));
-            username.sendKeys("tomsmith");
-            password.sendKeys("invalidpassword");
-            loginButton.click();
-            Assert.assertTrue(driver.getCurrentUrl().contains("login"));
-
-            String expectedErrorMessage = "Your password is invalid!";
-            String actualErrorMessage = driver.findElement(By.id("flash")).getText();
-            Assert.assertTrue(actualErrorMessage.contains(expectedErrorMessage));
-
-            driver.quit();
-    }
-
-
-}
