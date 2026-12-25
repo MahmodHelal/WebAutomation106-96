@@ -1,12 +1,9 @@
 package tests;
 
 import baseTest.BaseTest;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.edge.EdgeDriver;
 import org.testng.Assert;
 import org.testng.annotations.Test;
-import pages.FormAuthenticationPage;
-import pages.HomePage;
+
 
 public class FormTest extends BaseTest {
    @Test
@@ -15,12 +12,15 @@ public class FormTest extends BaseTest {
         Assert.assertTrue(formAuthenticationPage.getActualTitleOfPage().contains(formAuthenticationPage.getExpectedTitleOfPage()));
         formAuthenticationPage.enterUsername("tomsmith");
         formAuthenticationPage.enterPassword("SuperSecretPassword!");
-        formAuthenticationPage.clickLoginButton();
+        secureAreaPage =formAuthenticationPage.clickLoginButton();
+        Assert.assertTrue(secureAreaPage.getActualTitleOfPage().contains(secureAreaPage.getExpectedTitleOfPage()));
+        Assert.assertTrue(secureAreaPage.getActualSuccessMessage().contains(secureAreaPage.getExpectedSuccessMessage()));
+        Assert.assertTrue(secureAreaPage.getActualLoggedInUser().contains("tomsmith"));
     }
 
     @Test
     public void testInvalidLoginUsername(){
-        homePage.clickFormAuthLink();
+       formAuthenticationPage = homePage.clickFormAuthLink();
         Assert.assertTrue(formAuthenticationPage.getActualTitleOfPage().contains(formAuthenticationPage.getExpectedTitleOfPage()));
         formAuthenticationPage.enterUsername("invalidusername");
         formAuthenticationPage.enterPassword("SuperSecretPassword!");
